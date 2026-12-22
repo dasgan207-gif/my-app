@@ -39,11 +39,33 @@ public class AppSettingsFragment extends Screen {
         });
         Ui.toggle(theme, "Анимации", Prefs.flag(Prefs.ANIM, true), on -> Prefs.setFlag(Prefs.ANIM, on));
 
+        Ui.header(content, "Цветовая тема");
+        LinearLayout colors = Ui.card(content);
+        if (Prefs.flag(Prefs.DYNAMIC, false)) {
+            Ui.text(colors, "Выбор темы отключит «Цвета из обоев».", 13);
+        }
+        for (int i = 0; i < Palette.NAMES.length; i++) {
+            int palette = i;
+            MaterialButton b = Palette.index() == i ? Ui.button(colors, "✓  " + Palette.NAMES[i], x -> pick(palette))
+                    : Ui.outlined(colors, Palette.NAMES[i], x -> pick(palette));
+            android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    i == 3 ? new int[]{0xFFD32F2F, 0xFFF57C00, 0xFFFBC02D}
+                            : new int[]{Palette.SWATCH[i], Palette.SWATCH[i]});
+            dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            dot.setSize(Ui.dp(requireContext(), 24), Ui.dp(requireContext(), 24));
+            dot.setStroke(Ui.dp(requireContext(), 2), 0xFFFFFFFF);
+            b.setIcon(dot);
+            b.setIconTint(null);
+        }
+
         Ui.header(content, "Консоль");
         LinearLayout console = Ui.card(content);
         Ui.toggle(console, "Сохранять консоль за прошедшие 72 часа", Prefs.flag(Prefs.SAVE_LOGS, true),
                 on -> Prefs.setFlag(Prefs.SAVE_LOGS, on));
-        Ui.outlined(console, "Очистить сохранённые логи", b -> Ui.confirm(requireContext(), "Очистить логи?",
+        Ui.toggle(console, "Помощник команд", Prefs.flag(Prefs.HINTS, true),
+                on -> Prefs.setFlag(Prefs.HINTS, on));
+        Ui.outlined(console, "Очистить сохранённые логи", b -> Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Очистить логи?",
                 "Все сохранённые записи будут удалены.", () -> {
                     LogStore.clearAll(requireContext());
                     Ui.snack(getView(), "Логи очищены");
@@ -66,12 +88,18 @@ public class AppSettingsFragment extends Screen {
                 Ui.snack(getView(), "Пароль изменён");
             }
         });
-        Ui.outlined(account, "Выйти из аккаунта", b -> Ui.confirm(requireContext(), "Выйти?",
+        Ui.outlined(account, "Выйти из аккаунта", b -> Ui.confirm(requireContext(), SceneView.Scene.LOGOUT, "Выйти?",
                 "Профиль останется на устройстве.", () -> {
                     Prefs.logout();
                     startActivity(new Intent(requireContext(), AuthActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 }));
         Anim.stagger(content);
+    }
+
+    private void pick(int palette) {
+        Prefs.setNumber(Prefs.PALETTE, palette);
+        Prefs.setFlag(Prefs.DYNAMIC, false);
+        requireActivity().recreate();
     }
 }

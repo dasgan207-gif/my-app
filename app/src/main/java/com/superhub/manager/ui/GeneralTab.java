@@ -64,11 +64,19 @@ public class GeneralTab extends Screen {
         Ui.outlined(danger, "Переустановить сервер", b -> reinstall());
     }
 
+    private android.widget.ScrollView scroll(LinearLayout box) {
+        android.widget.ScrollView s = new android.widget.ScrollView(requireContext());
+        s.addView(box);
+        return s;
+    }
+
     private void reinstall() {
         LinearLayout box = Ui.box(requireContext());
+        box.addView(new SceneView(requireContext(), SceneView.Scene.REINSTALL),
+                new LinearLayout.LayoutParams(-1, Ui.dp(requireContext(), 140)));
         Ui.text(box, "Для подтверждения введите REINSTALL", 14);
         TextInputLayout confirm = Ui.input(box, "REINSTALL", null);
-        new MaterialAlertDialogBuilder(requireContext()).setTitle("Переустановить сервер?").setView(box)
+        new MaterialAlertDialogBuilder(requireContext()).setTitle("Переустановить сервер?").setView(scroll(box))
                 .setNegativeButton("Отмена", null)
                 .setPositiveButton("Переустановить", (d, w) -> {
                     if (Ui.value(confirm).equals("REINSTALL")) {

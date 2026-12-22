@@ -38,13 +38,13 @@ public class BackupsTab extends Screen {
                     else browse(json.optJSONObject("attributes").optString("url"));
                 });
             } else if (i == 1) {
-                Ui.confirm(requireContext(), "Восстановить бэкап?",
+                Ui.confirm(requireContext(), SceneView.Scene.RESTORE, "Восстановить бэкап?",
                         "Файлы из бэкапа перезапишут текущие. Сервер должен быть остановлен.",
                         () -> act(() -> api.post(path + "/restore", body("truncate", false)), "Восстановление запущено", false));
             } else if (i == 2) {
                 act(() -> api.post(path + "/lock", null), "Готово", true);
             } else {
-                Ui.confirm(requireContext(), "Удалить бэкап?", Ui.str(x, "name"), () -> act(() -> {
+                Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить бэкап?", Ui.str(x, "name"), () -> act(() -> {
                     api.delete(path);
                     return null;
                 }, "Бэкап удалён", true));

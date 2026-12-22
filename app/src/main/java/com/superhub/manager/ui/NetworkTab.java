@@ -32,7 +32,7 @@ public class NetworkTab extends Screen {
             else if (i == 1) Ui.form(requireContext(), "Заметка", new String[]{"Текст"}, new String[]{Ui.str(x, "notes")},
                     v -> act(() -> api.post(path, body("notes", v[0])), "Сохранено", true));
             else if (i == 2) act(() -> api.post(path + "/primary", null), "Основной порт изменён", true);
-            else Ui.confirm(requireContext(), "Удалить порт?", address, () -> act(() -> {
+            else Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить порт?", address, () -> act(() -> {
                 api.delete(path);
                 return null;
             }, "Порт удалён", true));

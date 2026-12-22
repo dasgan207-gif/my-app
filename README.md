@@ -1,22 +1,28 @@
-# Superhub Manager 0.1
+# Superhub Manager 0.4
 
 Android-приложение (Java) для управления сервером Superhub через Pterodactyl Client API.
 
 ## Сборка APK
-Нужно: JDK 21, Android SDK (Platform 34, Build-Tools 34.0.0), интернет при первой сборке.
+Нужно: JDK 25, Android SDK Platform 37 и Build-Tools 36.0.0, интернет при первой сборке.
+Версии: Gradle 9.9.4, Android Gradle Plugin 9.5.2, AppCompat 1.8.0, Material 1.14.0.
 
-1. Распакуйте архив в путь без кириллицы и пробелов.
-2. Укажите SDK: создайте файл `local.properties` рядом с `settings.gradle`:
-   - Windows: `sdk.dir=C\:\\Users\\ИМЯ\\AppData\\Local\\Android\\Sdk`
-   - Linux: `sdk.dir=/home/ИМЯ/Android/Sdk`
-   - macOS: `sdk.dir=/Users/ИМЯ/Library/Android/sdk`
-   (или откройте проект в Android Studio — файл создастся сам).
-3. В консоли в папке проекта:
-   - Windows: `gradlew.bat assembleDebug`
-   - Linux/macOS: `chmod +x gradlew && ./gradlew assembleDebug`
+1. Распакуйте архив в новую папку (путь без кириллицы и пробелов).
+2. Создайте `local.properties`: `sdk.dir=C:/Users/ИМЯ/AppData/Local/Android/Sdk`
+3. PowerShell в папке проекта:
+   `$env:JAVA_HOME="путь к JDK 25"`
+   `.\gradlew.bat assembleDebug`
 4. APK: `app/build/outputs/apk/debug/app-debug.apk`
 
-Если SDK жалуется на лицензии: `sdkmanager --licenses`.
+IntelliJ IDEA 2021 этот проект не импортирует (слишком старый Android-плагин), но собрать
+через её Terminal можно. Для импорта нужна свежая IDEA или Android Studio.
+
+## Новое в 0.4
+- Метрики обновляются постоянно; закруглённое меню без подписей.
+- Крутящаяся фигура статуса со значками; тап делает из неё круг.
+- Анимированные окна подтверждения, 9 цветовых тем, аватарка с выбором формы.
+- Помощник команд в консоли, раздел «Сведения».
+- Исправлено: дубли в консоли после переподключения, сброс вкладки настроек при повороте,
+  фиолетовый оттенок меню и окон, повторные нажатия кнопок питания.
 
 ## Первый запуск
 1. Продолжить → вкладка «Регистрация».

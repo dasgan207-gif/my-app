@@ -146,8 +146,13 @@ final class Ui {
         snack(anchor, "Скопировано");
     }
 
-    static void confirm(Context c, String title, String message, Runnable ok) {
-        new MaterialAlertDialogBuilder(c).setTitle(title).setMessage(message)
+    static void confirm(Context c, SceneView.Scene scene, String title, String message, Runnable ok) {
+        LinearLayout box = box(c);
+        box.addView(new SceneView(c, scene), new LinearLayout.LayoutParams(-1, dp(c, 150)));
+        text(box, message, 15).setGravity(Gravity.CENTER);
+        ScrollView scroll = new ScrollView(c);
+        scroll.addView(box);
+        new MaterialAlertDialogBuilder(c).setTitle(title).setView(scroll)
                 .setNegativeButton("Отмена", null)
                 .setPositiveButton("Да", (d, w) -> ok.run()).show();
     }

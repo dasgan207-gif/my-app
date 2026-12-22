@@ -3,7 +3,6 @@ package com.superhub.manager.ui;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -11,10 +10,12 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.tabs.TabLayout;
 import com.superhub.manager.R;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends BaseActivity {
     static final String API = "api";
     static final String SERVER = "server";
     static final String APP = "app";
+    static final String PROFILE = "profile";
+    static final String ABOUT = "about";
     private static final String[] TABS = {"Общие", "Запуск", "Бэкапы", "Сеть", "Базы", "Расписания", "Файлы", "Журнал"};
 
     @Override
@@ -29,15 +30,24 @@ public class SettingsActivity extends AppCompatActivity {
             TabLayout tabs = findViewById(R.id.tabs);
             tabs.setVisibility(View.VISIBLE);
             for (String t : TABS) tabs.addTab(tabs.newTab().setText(t), false);
+            boolean restored = state != null;
             int start = state == null ? getIntent().getIntExtra("tab", 0) : state.getInt("tab");
-            tabs.addOnTabSelectedListener(new TabListener(i -> show(tab(i))));
+            boolean[] keep = {restored};
+            tabs.addOnTabSelectedListener(new TabListener(i -> {
+                if (!keep[0]) show(tab(i));
+                keep[0] = false;
+            }));
             tabs.post(() -> {
                 TabLayout.Tab t = tabs.getTabAt(start);
                 if (t != null) t.select();
             });
         } else {
-            bar.setTitle(APP.equals(page) ? "Приложение" : "API и доступ");
-            if (state == null) show(APP.equals(page) ? new AppSettingsFragment() : new ApiAccessFragment());
+            bar.setTitle(APP.equals(page) ? "Приложение" : PROFILE.equals(page) ? "Профиль"
+                    : ABOUT.equals(page) ? "Сведения" : "API и доступ");
+            if (state == null) {
+                show(APP.equals(page) ? new AppSettingsFragment() : PROFILE.equals(page) ? new ProfileFragment()
+                        : ABOUT.equals(page) ? new AboutFragment() : new ApiAccessFragment());
+            }
         }
     }
 

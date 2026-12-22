@@ -2,28 +2,26 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'com.superhub.manager'
-    compileSdk 34
+    compileSdk 37
 
     defaultConfig {
         applicationId 'com.superhub.manager'
         minSdk 26
-        targetSdk 34
-        versionCode 1
-        versionName '0.1'
+        targetSdk 36
+        versionCode 4
+        versionName '0.4'
     }
     buildTypes {
         release { minifyEnabled false }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
     }
 }
 
 dependencies {
-    // выравнивает версии kotlin-stdlib внутри AndroidX (иначе Duplicate class)
-    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
-    implementation 'org.java-websocket:Java-WebSocket:1.5.6'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'org.java-websocket:Java-WebSocket:1.6.0'
 }

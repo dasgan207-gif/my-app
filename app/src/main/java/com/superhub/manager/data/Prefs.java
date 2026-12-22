@@ -16,6 +16,8 @@ public final class Prefs {
     public static final String SAVE_LOGS = "save_logs";
     public static final String DYNAMIC = "dynamic_colors";
     public static final String WELCOMED = "welcomed";
+    public static final String PALETTE = "palette";
+    public static final String HINTS = "hints";
     public static final String[] PANELS = {"https://panel.superhub.host", "https://free.superhub.host"};
 
     private static SharedPreferences sp;
@@ -30,6 +32,18 @@ public final class Prefs {
 
     public static void setFlag(String key, boolean value) {
         sp.edit().putBoolean(key, value).apply();
+    }
+
+    public static int number(String key, int def) {
+        return sp.getInt(key, def);
+    }
+
+    public static void setNumber(String key, int value) {
+        sp.edit().putInt(key, value).apply();
+    }
+
+    public static String shapeKey() {
+        return "shape_" + current();
     }
 
     public static int theme() {

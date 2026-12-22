@@ -87,7 +87,8 @@ public class FilesTab extends Screen {
                         v -> act(() -> api.put("/files/rename", body("root", dir,
                                 "files", new JSONArray().put(body("from", name, "to", v[0])))), "Переименовано", true));
             } else {
-                Ui.confirm(requireContext(), "Удалить?", name, () -> act(() -> api.post("/files/delete",
+                Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить?",
+                        "Вы точно хотите удалить «" + name + "»? Файл нельзя будет восстановить.", () -> act(() -> api.post("/files/delete",
                         body("root", dir, "files", new JSONArray().put(name))), "Удалено", true));
             }
         });

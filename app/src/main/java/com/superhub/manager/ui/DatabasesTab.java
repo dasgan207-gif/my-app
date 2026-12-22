@@ -34,10 +34,10 @@ public class DatabasesTab extends Screen {
                 if (password.isEmpty()) Ui.snack(getView(), "Нет разрешения на просмотр пароля");
                 else Ui.copy(getView(), password);
             } else if (i == 3) {
-                Ui.confirm(requireContext(), "Сменить пароль?", "Плагины со старым паролем перестанут подключаться.",
+                Ui.confirm(requireContext(), SceneView.Scene.KEY, "Сменить пароль?", "Плагины со старым паролем перестанут подключаться.",
                         () -> act(() -> api.post(path + "/rotate-password", null), "Пароль изменён", true));
             } else {
-                Ui.confirm(requireContext(), "Удалить базу?", "Данные будут удалены безвозвратно.", () -> act(() -> {
+                Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить базу?", "Данные будут удалены безвозвратно.", () -> act(() -> {
                     api.delete(path);
                     return null;
                 }, "База удалена", true));

@@ -3,7 +3,6 @@ package com.superhub.manager.ui;
 import android.content.Intent;
 import android.os.Bundle;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -14,7 +13,7 @@ import com.superhub.manager.data.Server;
 import com.superhub.manager.net.Api;
 import com.superhub.manager.net.ConsoleSession;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
     private ConsoleSession console;
     private String sessionKey = "";
 
@@ -33,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
             if (id == nav.getSelectedItemId() && getSupportFragmentManager().findFragmentById(R.id.container) != null) {
                 return true;
             }
+            android.view.View icon = nav.findViewById(id);
+            if (icon != null) Anim.pop(icon);
             show(id == R.id.nav_console ? new ConsoleFragment()
                     : id == R.id.nav_perms ? new PermissionsFragment()
                     : id == R.id.nav_settings ? new SettingsFragment() : new ControlFragment());

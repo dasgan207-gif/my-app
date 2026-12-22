@@ -72,7 +72,7 @@ public class PermissionsFragment extends Screen {
                 permissions(u.optJSONArray("permissions"),
                         chosen -> act(() -> api.post("/users/" + id, body("permissions", chosen)), "Права сохранены", true));
             } else {
-                Ui.confirm(requireContext(), "Удалить доступ?", Ui.str(u, "email"), () -> act(() -> {
+                Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить доступ?", Ui.str(u, "email"), () -> act(() -> {
                     api.delete("/users/" + id);
                     return null;
                 }, "Доступ удалён", true));
@@ -142,7 +142,7 @@ public class PermissionsFragment extends Screen {
             }
         }
         String cmd = node == null ? String.format(format, name) : String.format(format, name, value);
-        Ui.confirm(requireContext(), title + "?", cmd,
+        Ui.confirm(requireContext(), SceneView.Scene.SHIELD, title + "?", cmd,
                 () -> act(() -> api.post("/command", body("command", cmd)), "Команда отправлена: " + cmd, false));
     }
 }

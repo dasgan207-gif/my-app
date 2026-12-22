@@ -3,8 +3,6 @@ package com.superhub.manager.ui;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,11 +17,16 @@ import java.util.Locale;
 public class ControlFragment extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::poll;
-    private TextView status, detail, name, cpu, ram, disk, error;
+    private StatusView status;
+    private TextView statusText, detail, name, cpu, ram, disk, error;
     private LinearProgressIndicator cpuBar, ramBar, diskBar;
     private JSONObject limits;
     private String lastState = "";
     private boolean polling;
+    private boolean suspended;
+    private boolean loadingInfo;
+    private long lastRest;
+    private int ticks;
 
     @Override
     protected void reload() {
@@ -31,18 +34,12 @@ public class ControlFragment extends Screen {
         name = Ui.title(content, "Сервер");
 
         LinearLayout hero = Ui.card(content);
-        FrameLayout blob = new FrameLayout(requireContext());
-        ImageView shape = new ImageView(requireContext());
-        shape.setImageResource(R.drawable.blob);
-        blob.addView(shape);
-        status = new TextView(requireContext());
-        status.setTextSize(30);
-        status.setGravity(android.view.Gravity.CENTER);
-        status.setText("…");
-        blob.addView(status, new FrameLayout.LayoutParams(-1, -1));
+        status = new StatusView(requireContext());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(requireContext(), 200), Ui.dp(requireContext(), 200));
         lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        hero.addView(blob, lp);
+        hero.addView(status, lp);
+        statusText = Ui.text(hero, "Загрузка…", 24);
+        statusText.setGravity(android.view.Gravity.CENTER);
         detail = Ui.text(hero, "", 14);
         detail.setGravity(android.view.Gravity.CENTER);
 
@@ -67,9 +64,18 @@ public class ControlFragment extends Screen {
         Anim.stagger(content);
 
         limits = null;
-        call(() -> api.get(""), (json, e) -> {
-            if (json == null) return;
-            JSONObject a = json.optJSONObject("attributes");
+        loadingInfo = false;
+        info();
+    }
+
+    /** Название и лимиты; при неудаче повторяется вместе с опросом. */
+    private void info() {
+        View view = getView();
+        if (loadingInfo || view == null) return;
+        loadingInfo = true;
+        com.superhub.manager.net.Api.run(() -> api.get("").getJSONObject("attributes"), (a, e) -> {
+            if (getView() != view) return;
+            loadingInfo = false;
             if (a == null) return;
             name.setText(Ui.str(a, "name"));
             limits = a.optJSONObject("limits");
@@ -94,9 +100,14 @@ public class ControlFragment extends Screen {
 
     private void power(LinearLayout row, String label, String signal, int icon, boolean confirm) {
         MaterialButton b = Ui.button(row, label, x -> {
-            Runnable send = () -> act(() -> api.post("/power", body("signal", signal)),
-                    "Сигнал " + label + " отправлен", false);
-            if (confirm) Ui.confirm(requireContext(), label + "?", signal.equals("kill")
+            Runnable send = () -> {
+                // защита от повторных нажатий
+                x.setEnabled(false);
+                x.postDelayed(() -> x.setEnabled(true), 2000);
+                act(() -> api.post("/power", body("signal", signal)), "Сигнал " + label + " отправлен", false);
+            };
+            if (confirm) Ui.confirm(requireContext(), signal.equals("kill") ? SceneView.Scene.KILL
+                    : signal.equals("restart") ? SceneView.Scene.RESTART : SceneView.Scene.STOP, label + "?", signal.equals("kill")
                     ? "Процесс будет убит без сохранения мира. Возможна потеря данных." : "Игроков отключит от сервера.", send);
             else send.run();
         });
@@ -121,21 +132,38 @@ public class ControlFragment extends Screen {
         super.onPause();
     }
 
-    /** Следующий запрос планируется после ответа, чтобы они не накапливались. */
+    /** Каждую секунду берём данные из WebSocket; если их нет, спрашиваем панель раз в 2 секунды. */
     private void poll() {
         View view = getView();
         if (!polling || view == null) return;
-        com.superhub.manager.net.Api.run(() -> api.get("/resources").getJSONObject("attributes"), (a, e) -> {
-            if (!polling || getView() != view) return;
-            if (e != null) showError(e);
-            else render(a);
-            handler.removeCallbacks(tick);
-            handler.postDelayed(tick, 5000);
-        });
+        if (limits == null && ticks % 5 == 4) info();
+        ticks++;
+        JSONObject live = ((MainActivity) requireActivity()).console().stats();
+        long now = android.os.SystemClock.uptimeMillis();
+        // раз в 10 секунд всё равно спрашиваем панель: только она сообщает о блокировке
+        if (live != null) render(live.optString("state"), live, live.optLong("uptime"));
+        if (now - lastRest >= (live == null ? 2000 : 10000)) {
+            lastRest = now;
+            com.superhub.manager.net.Api.run(() -> api.get("/resources").getJSONObject("attributes"), (a, e) -> {
+                if (!polling || getView() != view) return;
+                if (e != null) {
+                    if (((MainActivity) requireActivity()).console().stats() == null) showError(e);
+                    return;
+                }
+                suspended = a.optBoolean("is_suspended");
+                JSONObject r = a.optJSONObject("resources");
+                if (r != null && ((MainActivity) requireActivity()).console().stats() == null) {
+                    render(a.optString("current_state"), r, r.optLong("uptime"));
+                }
+            });
+        }
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, 1000);
     }
 
     private void showError(Exception e) {
-        status.setText(Ui.isAccess(e) ? "Нет\nдоступа" : "Нет\nсвязи");
+        status.setState(Ui.isAccess(e) ? StatusView.DENIED : StatusView.NO_LINK);
+        statusText.setText(Ui.isAccess(e) ? "Нет доступа" : "Нет связи");
         if (error.getVisibility() != View.VISIBLE) {
             error.setVisibility(View.VISIBLE);
             Anim.shake(status);
@@ -143,19 +171,18 @@ public class ControlFragment extends Screen {
         error.setText(Ui.errorText(e));
     }
 
-    private void render(JSONObject a) {
+    private void render(String state, JSONObject r, long uptime) {
         error.setVisibility(View.GONE);
-        String state = a.optString("current_state");
-        JSONObject r = a.optJSONObject("resources");
-        if (r == null) return;
-        status.setText(state.equals("running") ? "Online" : state.equals("starting") ? "Запуск…"
+        status.setState(state.equals("running") ? StatusView.ONLINE : state.equals("starting") ? StatusView.STARTING
+                : state.equals("stopping") ? StatusView.STOPPING : StatusView.OFFLINE);
+        statusText.setText(state.equals("running") ? "Online" : state.equals("starting") ? "Запуск…"
                 : state.equals("stopping") ? "Остановка…" : "Offline");
-        status.setTextColor(requireContext().getColor(state.equals("running") ? R.color.online : R.color.on_card_variant));
-        if (!state.equals(lastState)) Anim.pop(status);
+        if (!state.equals(lastState)) Anim.pop(statusText);
         lastState = state;
-        long up = r.optLong("uptime") / 1000;
-        detail.setText(a.optBoolean("is_suspended") ? "Сервер заблокирован хостингом"
-                : up > 0 ? String.format(Locale.US, "Аптайм %d ч %02d мин", up / 3600, up / 60 % 60) : "Сервер остановлен");
+        long up = uptime / 1000;
+        detail.setText(suspended ? "Сервер заблокирован хостингом" : up > 0
+                ? String.format(Locale.US, "Аптайм %d ч %02d мин %02d с", up / 3600, up / 60 % 60, up % 60)
+                : "Сервер остановлен");
 
         double load = r.optDouble("cpu_absolute", 0);
         long mem = r.optLong("memory_bytes");

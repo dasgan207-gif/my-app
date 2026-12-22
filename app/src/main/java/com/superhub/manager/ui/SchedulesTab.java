@@ -55,7 +55,7 @@ public class SchedulesTab extends Screen {
                     v -> act(() -> api.post(path, schedule(v, active, online)), "Сохранено", true));
             else if (i == 3) addTask(path);
             else if (i == 4) removeTask(path, tasks(x));
-            else Ui.confirm(requireContext(), "Удалить расписание?", values[0], () -> act(() -> {
+            else Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить расписание?", values[0], () -> act(() -> {
                 api.delete(path);
                 return null;
             }, "Удалено", true));

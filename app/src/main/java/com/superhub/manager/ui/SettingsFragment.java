@@ -11,8 +11,15 @@ public class SettingsFragment extends Screen {
     protected void reload() {
         content.removeAllViews();
         Ui.title(content, "Настройки");
-        Ui.row(content, R.drawable.ic_person, Prefs.nick(), Prefs.server().panel.replace("https://", "")
-                + " · " + Prefs.server().id, null);
+        android.widget.LinearLayout me = Ui.card(content);
+        AvatarView avatar = new AvatarView(requireContext());
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                Ui.dp(requireContext(), 96), Ui.dp(requireContext(), 96));
+        lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        me.addView(avatar, lp);
+        Ui.text(me, Prefs.nick(), 22).setGravity(android.view.Gravity.CENTER);
+        Ui.outlined(me, "Аватарка и форма", x -> open(SettingsActivity.PROFILE, 0));
+        avatar.setOnClickListener(x -> open(SettingsActivity.PROFILE, 0));
         Ui.header(content, "Подключение");
         Ui.row(content, R.drawable.ic_key, "API и доступ", "Ключ, Server ID, панель, проверка",
                 () -> open(SettingsActivity.API, 0));
@@ -33,8 +40,10 @@ public class SettingsFragment extends Screen {
             Ui.row(content, icons[i], server[i][0], server[i][1], () -> open(SettingsActivity.SERVER, tab));
         }
         Ui.header(content, "Приложение");
-        Ui.row(content, R.drawable.ic_palette, "Приложение", "Тема, анимации, консоль, аккаунт",
+        Ui.row(content, R.drawable.ic_palette, "Приложение", "Темы, анимации, подсказки, аккаунт",
                 () -> open(SettingsActivity.APP, 0));
+        Ui.row(content, R.drawable.ic_description, "Сведения", "Приложение, аккаунт, версия",
+                () -> open(SettingsActivity.ABOUT, 0));
         Anim.stagger(content);
     }
 

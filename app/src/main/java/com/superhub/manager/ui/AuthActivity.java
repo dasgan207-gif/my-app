@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -16,7 +15,7 @@ import com.superhub.manager.data.Prefs;
 import com.superhub.manager.data.Server;
 import com.superhub.manager.net.Api;
 
-public class AuthActivity extends AppCompatActivity {
+public class AuthActivity extends BaseActivity {
     private LinearLayout form;
 
     @Override

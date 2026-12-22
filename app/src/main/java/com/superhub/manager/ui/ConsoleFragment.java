@@ -31,6 +31,9 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
     private ScrollView scroll;
     private EditText command;
     private ConsoleSession session;
+    private LinearLayout hints;
+    private View hintsScroll;
+    private final java.util.Set<String> players = new java.util.TreeSet<>();
 
     @Nullable
     @Override
@@ -40,6 +43,22 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
         state = v.findViewById(R.id.state);
         scroll = v.findViewById(R.id.scroll);
         command = v.findViewById(R.id.command);
+        hints = v.findViewById(R.id.hints);
+        hintsScroll = v.findViewById(R.id.hints_scroll);
+        command.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                suggest(s.toString());
+            }
+        });
         v.findViewById(R.id.send).setOnClickListener(x -> send());
         Anim.press(v.findViewById(R.id.send));
         command.setOnEditorActionListener((t, action, event) -> {
@@ -56,7 +75,11 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
         super.onResume();
         session = ((MainActivity) requireActivity()).console();
         log.setText("");
-        for (String line : session.lines()) log.append(line + "\n");
+        for (String line : session.lines()) {
+            log.append(line + "\n");
+            Suggest.track(players, line);
+        }
+        suggest(command.getText().toString());
         session.setListener(this);
         bottom();
     }
@@ -71,6 +94,7 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
     public void onLine(String line) {
         boolean atBottom = log.getHeight() - scroll.getScrollY() - scroll.getHeight() < 200;
         log.append(line + "\n");
+        Suggest.track(players, line);
         // не даём тексту расти бесконечно
         if (log.length() > 80_000) log.setText(log.getText().subSequence(log.length() - 60_000, log.length()));
         if (atBottom) bottom();
@@ -79,6 +103,24 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
     @Override
     public void onState(String s) {
         state.setText(s);
+    }
+
+    private void suggest(String text) {
+        hints.removeAllViews();
+        java.util.List<Suggest.Hint> list = com.superhub.manager.data.Prefs.flag(
+                com.superhub.manager.data.Prefs.HINTS, true) ? Suggest.get(text, players) : new java.util.ArrayList<>();
+        hintsScroll.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
+        for (Suggest.Hint h : list) {
+            com.google.android.material.button.MaterialButton b = Ui.outlined(hints, h.label, x -> {
+                command.setText(h.result);
+                command.setSelection(command.length());
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, Ui.dp(requireContext(), 48));
+            lp.setMarginEnd(Ui.dp(requireContext(), 6));
+            b.setLayoutParams(lp);
+            b.setAllCaps(false);
+            Anim.appear(b, hints.getChildCount() - 1);
+        }
     }
 
     private void bottom() {

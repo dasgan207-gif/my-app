@@ -43,6 +43,10 @@ public final class ConsoleSession {
     private int generation;
     private int attempt;
     private long historyUntil;
+    /** Что было на экране до запроса истории: не показываем это второй раз. */
+    private final Map<String, Integer> shown = new HashMap<>();
+    private JSONObject stats;
+    private long statsAt;
 
     public ConsoleSession(Context c, Api api) {
         this.api = api;
@@ -52,6 +56,11 @@ public final class ConsoleSession {
     public void setListener(Listener l) {
         listener = l;
         if (l != null) l.onState(state);
+    }
+
+    /** Свежие CPU/RAM из WebSocket или null, если им больше трёх секунд. */
+    public JSONObject stats() {
+        return System.currentTimeMillis() - statsAt < 3000 ? stats : null;
     }
 
     public List<String> lines() {
@@ -150,6 +159,8 @@ public final class ConsoleSession {
                     attempt = 0;
                     setState("Подключено");
                     rememberSaved();
+                    shown.clear();
+                    for (String l : lines) shown.merge(l, 1, Integer::sum);
                     historyUntil = System.currentTimeMillis() + 3000;
                     send("send logs", null);
                     break;
@@ -157,6 +168,10 @@ public final class ConsoleSession {
                 case "install output":
                 case "daemon message":
                     add(arg);
+                    break;
+                case "stats":
+                    stats = new JSONObject(arg);
+                    statsAt = System.currentTimeMillis();
                     break;
                 case "status":
                     setState("Подключено · " + arg);
@@ -190,20 +205,22 @@ public final class ConsoleSession {
 
     private void add(String raw) {
         String line = raw.replaceAll("\u001B\\[[0-9;?]*[A-Za-z]", "").replace("\r", "");
-        boolean duplicate = false;
+        boolean saved = false;
         if (System.currentTimeMillis() < historyUntil) {
-            Integer n = known.get(line);
-            if (n != null && n > 0) {
-                known.put(line, n - 1);
-                duplicate = true;
-            }
-            // после переподключения история уже есть на экране
-            if (duplicate && lines.contains(line)) return;
+            saved = take(known, line);
+            if (take(shown, line)) return;
         }
-        if (!duplicate && Prefs.flag(Prefs.SAVE_LOGS, true)) store.append(line);
+        if (!saved && Prefs.flag(Prefs.SAVE_LOGS, true)) store.append(line);
         lines.add(line);
         if (lines.size() > BUFFER) lines.poll();
         if (listener != null) listener.onLine(line);
+    }
+
+    private static boolean take(Map<String, Integer> from, String line) {
+        Integer n = from.get(line);
+        if (n == null || n <= 0) return false;
+        from.put(line, n - 1);
+        return true;
     }
 
     private void send(String event, String arg) {
