@@ -1,0 +1,17 @@
+<resources>
+    <color name="primary">#C3E065</color>
+    <color name="on_primary">#253600</color>
+    <color name="primary_container">#3A4D00</color>
+    <color name="on_primary_container">#DFFC7E</color>
+    <color name="secondary_container">#44482F</color>
+    <color name="on_secondary_container">#E2E6C9</color>
+    <color name="background">#12140D</color>
+    <color name="on_background">#E4E3D6</color>
+    <color name="card">#20221A</color>
+    <color name="on_card_variant">#C7C8B7</color>
+    <color name="outline">#919283</color>
+    <color name="online">#8FD87A</color>
+    <color name="error">#FFB4AB</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+</resources>

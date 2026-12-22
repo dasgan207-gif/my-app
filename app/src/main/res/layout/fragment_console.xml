@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/state" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:paddingStart="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/history"
+            style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="72 часа" />
+    </LinearLayout>
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp" app:cardBackgroundColor="#14160F">
+        <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent">
+            <TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="14dp" android:fontFamily="monospace" android:textSize="11sp"
+                android:textColor="#DCE8C4" android:textIsSelectable="true" />
+        </ScrollView>
+    </com.google.android.material.card.MaterialCardView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <EditText android:id="@+id/command" android:layout_width="0dp" android:layout_height="52dp"
+            android:layout_weight="1" android:background="@drawable/pill" android:paddingStart="20dp"
+            android:paddingEnd="20dp" android:hint="Команда…" android:inputType="text|textNoSuggestions"
+            android:imeOptions="actionSend" android:fontFamily="monospace" android:textSize="14sp"
+            android:importantForAutofill="no" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/send"
+            style="?attr/materialIconButtonFilledStyle" android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_marginStart="8dp" app:icon="@drawable/ic_send" android:contentDescription="Отправить" />
+    </LinearLayout>
+</LinearLayout>

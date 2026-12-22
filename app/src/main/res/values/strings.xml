@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Superhub</string>
+    <string name="tab_control">Управление</string>
+    <string name="tab_console">Консоль</string>
+    <string name="tab_perms">Права</string>
+    <string name="tab_settings">Настройки</string>
+</resources>
