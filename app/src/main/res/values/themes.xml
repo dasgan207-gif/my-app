@@ -25,4 +25,12 @@
         <item name="cardBackgroundColor">?attr/colorSurfaceVariant</item>
         <item name="cardElevation">0dp</item>
     </style>
+        <style name="Overlay_Yellow" parent="" />
+    <style name="Overlay_Red" parent="" />
+    <style name="Overlay_Sunset" parent="" />
+    <style name="Overlay_Ocean" parent="" />
+    <style name="Overlay_Lavender" parent="" />
+    <style name="Overlay_Sakura" parent="" />
+    <style name="Overlay_Mint" parent="" />
+    <style name="Overlay_Graphite" parent="" />
 </resources>
