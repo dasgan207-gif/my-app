@@ -204,7 +204,7 @@ public final class ConsoleSession {
     }
 
     private void add(String raw) {
-        String line = raw.replaceAll("\u001B\\[[0-9;?]*[A-Za-z]", "").replace("\r", "");
+        String line = raw.replaceAll("\u001B\\[[0-9;?]*[A-Za-ln-z]", "").replace("\r", "");
         boolean saved = false;
         if (System.currentTimeMillis() < historyUntil) {
             saved = take(known, line);
@@ -221,6 +221,12 @@ public final class ConsoleSession {
         if (n == null || n <= 0) return false;
         from.put(line, n - 1);
         return true;
+    }
+
+    /** Отправленная команда тоже видна в консоли и в журнале. */
+    public void echo(String command) {
+        historyUntil = 0;
+        add("> " + command);
     }
 
     private void send(String event, String arg) {

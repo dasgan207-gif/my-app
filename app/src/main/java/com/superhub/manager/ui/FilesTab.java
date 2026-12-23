@@ -18,11 +18,18 @@ import org.json.JSONObject;
 public class FilesTab extends Screen {
     private static final long MAX_EDIT = 200_000;
     private String dir = "/";
+    private androidx.activity.result.ActivityResultLauncher<String> picker;
 
     @Override
     public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        picker = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents(),
+                this::picked);
         if (state != null) dir = state.getString("dir", "/");
+    }
+
+    private void picked(java.util.List<android.net.Uri> files) {
+        upload(files, dir);
     }
 
     @Override
@@ -55,6 +62,7 @@ public class FilesTab extends Screen {
                 open(slash <= 0 ? "/" : dir.substring(0, slash));
             });
         }
+        Ui.button(content, "Загрузить файлы с телефона", b -> picker.launch("*/*"));
         Ui.outlined(content, "Новая папка", b -> Ui.form(requireContext(), "Новая папка", new String[]{"Имя"}, null,
                 v -> act(() -> api.post("/files/create-folder", body("root", dir, "name", v[0])), "Папка создана", true)));
         Ui.outlined(content, "Новый файл", b -> Ui.form(requireContext(), "Новый файл", new String[]{"Имя"}, null, v -> {
@@ -69,7 +77,9 @@ public class FilesTab extends Screen {
     }
 
     private void menu(JSONObject f, String name, boolean file) {
-        String[] actions = {file ? "Открыть" : "Открыть папку", "Переименовать", "Удалить"};
+        boolean archive = file && (name.endsWith(".zip") || name.endsWith(".tar.gz"));
+        String[] actions = archive ? new String[]{"Открыть", "Переименовать", "Удалить", "Распаковать"}
+                : new String[]{file ? "Открыть" : "Открыть папку", "Переименовать", "Удалить"};
         Ui.choose(requireContext(), name, actions, i -> {
             if (i == 0) {
                 if (!file) open(path(name));
@@ -86,6 +96,8 @@ public class FilesTab extends Screen {
                 Ui.form(requireContext(), "Переименовать", new String[]{"Новое имя"}, new String[]{name},
                         v -> act(() -> api.put("/files/rename", body("root", dir,
                                 "files", new JSONArray().put(body("from", name, "to", v[0])))), "Переименовано", true));
+            } else if (i == 3) {
+                act(() -> api.post("/files/decompress", body("root", dir, "file", name)), "Архив распакован", true);
             } else {
                 Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Удалить?",
                         "Вы точно хотите удалить «" + name + "»? Файл нельзя будет восстановить.", () -> act(() -> api.post("/files/delete",

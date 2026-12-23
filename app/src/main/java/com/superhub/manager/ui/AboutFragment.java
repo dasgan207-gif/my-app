@@ -27,6 +27,7 @@ public class AboutFragment extends Screen {
         Ui.row(content, R.drawable.ic_dns, "Сервер", Prefs.server().id + " · "
                 + Prefs.server().panel.replace("https://", ""), null);
         Ui.row(content, R.drawable.ic_history, "Версия приложения", version, null);
+        Ui.header(content, "Анимации 2.0: Google Noto Animated Emoji, лицензия CC BY 4.0. Проигрыватель Lottie (Apache 2.0).");
         Anim.stagger(content);
         Anim.pop(smile);
     }

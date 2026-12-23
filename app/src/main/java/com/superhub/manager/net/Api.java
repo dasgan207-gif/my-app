@@ -122,7 +122,7 @@ public final class Api {
             c.setInstanceFollowRedirects(false);
             c.setRequestProperty("Authorization", "Bearer " + server.key);
             c.setRequestProperty("Accept", "application/json");
-            c.setRequestProperty("User-Agent", "SuperhubManager/0.4 (Android)");
+            c.setRequestProperty("User-Agent", "SuperhubManager/0.5 (Android)");
             if (body != null) {
                 c.setDoOutput(true);
                 c.setRequestProperty("Content-Type", type);

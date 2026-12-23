@@ -37,7 +37,11 @@ public class AppSettingsFragment extends Screen {
             Prefs.setFlag(Prefs.DYNAMIC, on);
             requireActivity().recreate();
         });
-        Ui.toggle(theme, "Анимации", Prefs.flag(Prefs.ANIM, true), on -> Prefs.setFlag(Prefs.ANIM, on));
+
+        Ui.header(content, "Анимации");
+        Ui.row(content, com.superhub.manager.R.drawable.ic_play_arrow, "Анимации 2.0",
+                "Сравнить старые и новые, включить", () -> startActivity(
+                        new Intent(requireContext(), SettingsActivity.class).putExtra("page", SettingsActivity.ANIMATIONS)));
 
         Ui.header(content, "Цветовая тема");
         LinearLayout colors = Ui.card(content);
@@ -61,8 +65,17 @@ public class AppSettingsFragment extends Screen {
 
         Ui.header(content, "Консоль");
         LinearLayout console = Ui.card(content);
-        Ui.toggle(console, "Сохранять консоль за прошедшие 72 часа", Prefs.flag(Prefs.SAVE_LOGS, true),
+        Ui.toggle(console, "Сохранять консоль", Prefs.flag(Prefs.SAVE_LOGS, true),
                 on -> Prefs.setFlag(Prefs.SAVE_LOGS, on));
+        int hours = Prefs.number(Prefs.KEEP_HOURS, 72);
+        Ui.outlined(console, "Хранить лог: " + hours + " ч", b -> {
+            String[] labels = new String[LogStore.HOURS.length];
+            for (int i = 0; i < labels.length; i++) labels[i] = LogStore.HOURS[i] + " часов";
+            Ui.choose(requireContext(), "Сколько хранить", labels, i -> {
+                Prefs.setNumber(Prefs.KEEP_HOURS, LogStore.HOURS[i]);
+                reload();
+            });
+        });
         Ui.toggle(console, "Помощник команд", Prefs.flag(Prefs.HINTS, true),
                 on -> Prefs.setFlag(Prefs.HINTS, on));
         Ui.outlined(console, "Очистить сохранённые логи", b -> Ui.confirm(requireContext(), SceneView.Scene.TRASH, "Очистить логи?",

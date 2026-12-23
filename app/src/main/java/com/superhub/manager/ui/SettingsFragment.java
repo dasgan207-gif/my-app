@@ -32,9 +32,10 @@ public class SettingsFragment extends Screen {
                 {"Базы данных", "MySQL"},
                 {"Расписания", "Автозадачи"},
                 {"Файлы", "Просмотр и редактирование"},
-                {"Журнал действий", "Кто и что делал"}};
+                {"Журнал действий", "Кто и что делал"},
+                {"Плагины", "Загрузка, отключение, удаление"}};
         int[] icons = {R.drawable.ic_tune, R.drawable.ic_play_arrow, R.drawable.ic_backup, R.drawable.ic_lan,
-                R.drawable.ic_storage, R.drawable.ic_schedule, R.drawable.ic_folder, R.drawable.ic_history};
+                R.drawable.ic_storage, R.drawable.ic_schedule, R.drawable.ic_folder, R.drawable.ic_history, R.drawable.ic_check_plugin};
         for (int i = 0; i < server.length; i++) {
             int tab = i;
             Ui.row(content, icons[i], server[i][0], server[i][1], () -> open(SettingsActivity.SERVER, tab));

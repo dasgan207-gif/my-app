@@ -23,7 +23,8 @@ final class Palette {
     }
 
     static String stamp() {
-        return index() + ":" + Prefs.flag(Prefs.DYNAMIC, false);
+        return index() + ":" + Prefs.flag(Prefs.DYNAMIC, false) + Prefs.flag(Prefs.ANIM, true)
+                + Prefs.flag(Prefs.ANIM2, false);
     }
 
     static void apply(Activity a) {

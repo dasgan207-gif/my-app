@@ -6,7 +6,6 @@ import android.view.View;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.tabs.TabLayout;
 import com.superhub.manager.R;
 
@@ -16,17 +15,19 @@ public class SettingsActivity extends BaseActivity {
     static final String APP = "app";
     static final String PROFILE = "profile";
     static final String ABOUT = "about";
-    private static final String[] TABS = {"Общие", "Запуск", "Бэкапы", "Сеть", "Базы", "Расписания", "Файлы", "Журнал"};
+    static final String ANIMATIONS = "animations";
+    private static final String[] TABS = {"Общие", "Запуск", "Бэкапы", "Сеть", "Базы", "Расписания", "Файлы", "Журнал", "Плагины"};
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_settings);
-        MaterialToolbar bar = findViewById(R.id.toolbar);
-        bar.setNavigationOnClickListener(v -> finish());
+        android.widget.TextView bar = findViewById(R.id.title);
+        findViewById(R.id.back).setOnClickListener(v -> finish());
+        Anim.press(findViewById(R.id.back));
         String page = getIntent().getStringExtra("page");
         if (SERVER.equals(page)) {
-            bar.setTitle("Настройки сервера");
+            bar.setText("Настройки сервера");
             TabLayout tabs = findViewById(R.id.tabs);
             tabs.setVisibility(View.VISIBLE);
             for (String t : TABS) tabs.addTab(tabs.newTab().setText(t), false);
@@ -42,10 +43,10 @@ public class SettingsActivity extends BaseActivity {
                 if (t != null) t.select();
             });
         } else {
-            bar.setTitle(APP.equals(page) ? "Приложение" : PROFILE.equals(page) ? "Профиль"
+            bar.setText(ANIMATIONS.equals(page) ? "Анимации" : APP.equals(page) ? "Приложение" : PROFILE.equals(page) ? "Профиль"
                     : ABOUT.equals(page) ? "Сведения" : "API и доступ");
             if (state == null) {
-                show(APP.equals(page) ? new AppSettingsFragment() : PROFILE.equals(page) ? new ProfileFragment()
+                show(ANIMATIONS.equals(page) ? new AnimationsFragment() : APP.equals(page) ? new AppSettingsFragment() : PROFILE.equals(page) ? new ProfileFragment()
                         : ABOUT.equals(page) ? new AboutFragment() : new ApiAccessFragment());
             }
         }
@@ -66,6 +67,7 @@ public class SettingsActivity extends BaseActivity {
             case 5: return new SchedulesTab();
             case 6: return new FilesTab();
             case 7: return new ActivityTab();
+            case 8: return new PluginsTab();
             default: return new GeneralTab();
         }
     }

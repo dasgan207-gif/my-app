@@ -29,8 +29,12 @@ public abstract class BaseActivity extends AppCompatActivity {
             Insets i = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
+            onKeyboard(insets.isVisible(WindowInsetsCompat.Type.ime()));
             return WindowInsetsCompat.CONSUMED;
         });
+    }
+
+    protected void onKeyboard(boolean visible) {
     }
 
     @Override

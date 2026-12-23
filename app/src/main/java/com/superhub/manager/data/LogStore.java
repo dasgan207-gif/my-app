@@ -16,9 +16,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Журнал консоли: по файлу на каждый час, файлы и строки старше 72 часов удаляются. */
+/** Журнал консоли: по файлу на каждый час, файлы и строки старше выбранного срока удаляются. */
 public final class LogStore {
-    private static final long KEEP_MS = 72L * 3600_000;
+    public static final int[] HOURS = {24, 48, 72, 128, 256};
+
+    private static long keepMs() {
+        return Prefs.number(Prefs.KEEP_HOURS, 72) * HOUR;
+    }
     private static final long HOUR = 3600_000;
 
     private final File dir;
@@ -43,21 +47,21 @@ public final class LogStore {
     public synchronized void prune() {
         File[] files = dir.listFiles();
         if (files == null) return;
-        long limit = System.currentTimeMillis() - KEEP_MS;
+        long limit = System.currentTimeMillis() - keepMs();
         for (File f : files) {
             long hour = parse(f.getName().replace(".log", ""));
             if ((hour + 1) * HOUR < limit) f.delete();
         }
     }
 
-    /** Последние max строк за 72 часа в формате "время\tтекст". */
+    /** Последние max строк за выбранный срок в формате "время\tтекст". */
     public synchronized List<String> read(int max) {
         prune();
         ArrayDeque<String> out = new ArrayDeque<>();
         File[] files = dir.listFiles();
         if (files == null) return new ArrayList<>();
         Arrays.sort(files);
-        long limit = System.currentTimeMillis() - KEEP_MS;
+        long limit = System.currentTimeMillis() - keepMs();
         for (File f : files) {
             try (BufferedReader r = new BufferedReader(
                     new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {

@@ -1,0 +1,170 @@
+<resources>
+    <style name="Overlay.Yellow" parent="">
+        <item name="colorPrimary">#FFE066</item>
+        <item name="colorOnPrimary">#423500</item>
+        <item name="colorPrimaryContainer">#6E5B0C</item>
+        <item name="colorOnPrimaryContainer">#FFF3C2</item>
+        <item name="colorSecondaryContainer">#564E2E</item>
+        <item name="colorOnSecondaryContainer">#EDE8D4</item>
+        <item name="android:colorBackground">#15140F</item>
+        <item name="colorOnBackground">#E8E7E3</item>
+        <item name="colorSurface">#15140F</item>
+        <item name="colorOnSurface">#E8E7E3</item>
+        <item name="colorSurfaceVariant">#26231A</item>
+        <item name="colorOnSurfaceVariant">#CAC8BE</item>
+        <item name="colorOutline">#979487</item>
+        <item name="colorSurfaceContainer">#26231A</item>
+        <item name="colorSurfaceContainerLow">#26231A</item>
+        <item name="colorSurfaceContainerHigh">#26231A</item>
+        <item name="colorSurfaceContainerHighest">#26231A</item>
+        <item name="android:statusBarColor">#15140F</item>
+        <item name="android:navigationBarColor">#15140F</item>
+    </style>
+    <style name="Overlay.Red" parent="">
+        <item name="colorPrimary">#EA7F7B</item>
+        <item name="colorOnPrimary">#390B09</item>
+        <item name="colorPrimaryContainer">#601C1A</item>
+        <item name="colorOnPrimaryContainer">#F6CCCA</item>
+        <item name="colorSecondaryContainer">#513534</item>
+        <item name="colorOnSecondaryContainer">#E9D8D8</item>
+        <item name="android:colorBackground">#141010</item>
+        <item name="colorOnBackground">#E8E3E3</item>
+        <item name="colorSurface">#141010</item>
+        <item name="colorOnSurface">#E8E3E3</item>
+        <item name="colorSurfaceVariant">#241C1C</item>
+        <item name="colorOnSurfaceVariant">#CABFBE</item>
+        <item name="colorOutline">#978787</item>
+        <item name="colorSurfaceContainer">#241C1C</item>
+        <item name="colorSurfaceContainerLow">#241C1C</item>
+        <item name="colorSurfaceContainerHigh">#241C1C</item>
+        <item name="colorSurfaceContainerHighest">#241C1C</item>
+        <item name="android:statusBarColor">#141010</item>
+        <item name="android:navigationBarColor">#141010</item>
+    </style>
+    <style name="Overlay.Sunset" parent="">
+        <item name="colorPrimary">#FB956A</item>
+        <item name="colorOnPrimary">#411502</item>
+        <item name="colorPrimaryContainer">#6C2B0F</item>
+        <item name="colorOnPrimaryContainer">#FDD5C3</item>
+        <item name="colorSecondaryContainer">#554B2F</item>
+        <item name="colorOnSecondaryContainer">#ECE6D5</item>
+        <item name="android:colorBackground">#15110F</item>
+        <item name="colorOnBackground">#E8E4E3</item>
+        <item name="colorSurface">#15110F</item>
+        <item name="colorOnSurface">#E8E4E3</item>
+        <item name="colorSurfaceVariant">#251E1A</item>
+        <item name="colorOnSurfaceVariant">#CAC2BE</item>
+        <item name="colorOutline">#978C87</item>
+        <item name="colorSurfaceContainer">#251E1A</item>
+        <item name="colorSurfaceContainerLow">#251E1A</item>
+        <item name="colorSurfaceContainerHigh">#251E1A</item>
+        <item name="colorSurfaceContainerHighest">#251E1A</item>
+        <item name="android:statusBarColor">#15110F</item>
+        <item name="android:navigationBarColor">#15110F</item>
+    </style>
+    <style name="Overlay.Ocean" parent="">
+        <item name="colorPrimary">#75B7F0</item>
+        <item name="colorOnPrimary">#07233C</item>
+        <item name="colorPrimaryContainer">#164064</item>
+        <item name="colorOnPrimaryContainer">#C8E2F9</item>
+        <item name="colorSecondaryContainer">#324D52</item>
+        <item name="colorOnSecondaryContainer">#D7E7EA</item>
+        <item name="android:colorBackground">#0F1214</item>
+        <item name="colorOnBackground">#E3E6E8</item>
+        <item name="colorSurface">#0F1214</item>
+        <item name="colorOnSurface">#E3E6E8</item>
+        <item name="colorSurfaceVariant">#1B2024</item>
+        <item name="colorOnSurfaceVariant">#BEC5CA</item>
+        <item name="colorOutline">#878F97</item>
+        <item name="colorSurfaceContainer">#1B2024</item>
+        <item name="colorSurfaceContainerLow">#1B2024</item>
+        <item name="colorSurfaceContainerHigh">#1B2024</item>
+        <item name="colorSurfaceContainerHighest">#1B2024</item>
+        <item name="android:statusBarColor">#0F1214</item>
+        <item name="android:navigationBarColor">#0F1214</item>
+    </style>
+    <style name="Overlay.Lavender" parent="">
+        <item name="colorPrimary">#A788DD</item>
+        <item name="colorOnPrimary">#1C0F33</item>
+        <item name="colorPrimaryContainer">#362258</item>
+        <item name="colorOnPrimaryContainer">#DCD0F1</item>
+        <item name="colorSecondaryContainer">#46374D</item>
+        <item name="colorOnSecondaryContainer">#E3DAE7</item>
+        <item name="android:colorBackground">#111014</item>
+        <item name="colorOnBackground">#E5E3E8</item>
+        <item name="colorSurface">#111014</item>
+        <item name="colorOnSurface">#E5E3E8</item>
+        <item name="colorSurfaceVariant">#1F1D23</item>
+        <item name="colorOnSurfaceVariant">#C3BECA</item>
+        <item name="colorOutline">#8D8797</item>
+        <item name="colorSurfaceContainer">#1F1D23</item>
+        <item name="colorSurfaceContainerLow">#1F1D23</item>
+        <item name="colorSurfaceContainerHigh">#1F1D23</item>
+        <item name="colorSurfaceContainerHighest">#1F1D23</item>
+        <item name="android:statusBarColor">#111014</item>
+        <item name="android:navigationBarColor">#111014</item>
+    </style>
+    <style name="Overlay.Sakura" parent="">
+        <item name="colorPrimary">#E481AA</item>
+        <item name="colorOnPrimary">#370C1E</item>
+        <item name="colorPrimaryContainer">#5D1D38</item>
+        <item name="colorOnPrimaryContainer">#F4CDDD</item>
+        <item name="colorSecondaryContainer">#4F353A</item>
+        <item name="colorOnSecondaryContainer">#E8D8DB</item>
+        <item name="android:colorBackground">#141012</item>
+        <item name="colorOnBackground">#E8E3E5</item>
+        <item name="colorSurface">#141012</item>
+        <item name="colorOnSurface">#E8E3E5</item>
+        <item name="colorSurfaceVariant">#241C1F</item>
+        <item name="colorOnSurfaceVariant">#CABEC3</item>
+        <item name="colorOutline">#97878D</item>
+        <item name="colorSurfaceContainer">#241C1F</item>
+        <item name="colorSurfaceContainerLow">#241C1F</item>
+        <item name="colorSurfaceContainerHigh">#241C1F</item>
+        <item name="colorSurfaceContainerHighest">#241C1F</item>
+        <item name="android:statusBarColor">#141012</item>
+        <item name="android:navigationBarColor">#141012</item>
+    </style>
+    <style name="Overlay.Mint" parent="">
+        <item name="colorPrimary">#81E4C6</item>
+        <item name="colorOnPrimary">#0C372A</item>
+        <item name="colorPrimaryContainer">#1D5D4A</item>
+        <item name="colorOnPrimaryContainer">#CDF4E8</item>
+        <item name="colorSecondaryContainer">#354F4F</item>
+        <item name="colorOnSecondaryContainer">#D8E8E8</item>
+        <item name="android:colorBackground">#101413</item>
+        <item name="colorOnBackground">#E3E8E7</item>
+        <item name="colorSurface">#101413</item>
+        <item name="colorOnSurface">#E3E8E7</item>
+        <item name="colorSurfaceVariant">#1C2421</item>
+        <item name="colorOnSurfaceVariant">#BECAC7</item>
+        <item name="colorOutline">#879792</item>
+        <item name="colorSurfaceContainer">#1C2421</item>
+        <item name="colorSurfaceContainerLow">#1C2421</item>
+        <item name="colorSurfaceContainerHigh">#1C2421</item>
+        <item name="colorSurfaceContainerHighest">#1C2421</item>
+        <item name="android:statusBarColor">#101413</item>
+        <item name="android:navigationBarColor">#101413</item>
+    </style>
+    <style name="Overlay.Graphite" parent="">
+        <item name="colorPrimary">#ACB0B9</item>
+        <item name="colorOnPrimary">#1E2024</item>
+        <item name="colorPrimaryContainer">#393C41</item>
+        <item name="colorOnPrimaryContainer">#DEE0E3</item>
+        <item name="colorSecondaryContainer">#414244</item>
+        <item name="colorOnSecondaryContainer">#DFE0E1</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="colorOnBackground">#E3E5E8</item>
+        <item name="colorSurface">#121212</item>
+        <item name="colorOnSurface">#E3E5E8</item>
+        <item name="colorSurfaceVariant">#1F2020</item>
+        <item name="colorOnSurfaceVariant">#BEC2CA</item>
+        <item name="colorOutline">#878C97</item>
+        <item name="colorSurfaceContainer">#1F2020</item>
+        <item name="colorSurfaceContainerLow">#1F2020</item>
+        <item name="colorSurfaceContainerHigh">#1F2020</item>
+        <item name="colorSurfaceContainerHighest">#1F2020</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+    </style>
+</resources>

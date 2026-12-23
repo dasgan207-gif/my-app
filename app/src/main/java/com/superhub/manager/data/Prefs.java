@@ -18,6 +18,9 @@ public final class Prefs {
     public static final String WELCOMED = "welcomed";
     public static final String PALETTE = "palette";
     public static final String HINTS = "hints";
+    public static final String ANIM2 = "animations2";
+    public static final String KEEP_HOURS = "keep_hours";
+    public static final String SEEN = "seen_version";
     public static final String[] PANELS = {"https://panel.superhub.host", "https://free.superhub.host"};
 
     private static SharedPreferences sp;

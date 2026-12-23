@@ -39,7 +39,41 @@ public class MainActivity extends BaseActivity {
                     : id == R.id.nav_settings ? new SettingsFragment() : new ControlFragment());
             return true;
         });
+        if (Anim2.on()) emojiIcons(nav);
         if (state == null) show(new ControlFragment());
+    }
+
+    private boolean keyboard;
+
+    /** Меню плавает над содержимым; при открытой клавиатуре прячется. */
+    @Override
+    protected void onKeyboard(boolean visible) {
+        keyboard = visible;
+        findViewById(R.id.nav_card).setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
+        Fragment f = getSupportFragmentManager().findFragmentById(R.id.container);
+        if (f instanceof ConsoleFragment) ((ConsoleFragment) f).space(visible);
+    }
+
+    boolean keyboardOpen() {
+        return keyboard;
+    }
+
+    private void emojiIcons(BottomNavigationView nav) {
+        nav.setItemIconTintList(null);
+        nav.setItemIconSize(Ui.dp(this, 32));
+        int[] ids = {R.id.nav_control, R.id.nav_console, R.id.nav_perms, R.id.nav_settings};
+        String[] names = {"bolt", "laptop", "crown", "gear"};
+        for (int i = 0; i < ids.length; i++) {
+            int id = ids[i];
+            com.airbnb.lottie.LottieCompositionFactory.fromAsset(this, "anim2/" + names[i] + ".json")
+                    .addListener(composition -> {
+                        com.airbnb.lottie.LottieDrawable d = new com.airbnb.lottie.LottieDrawable();
+                        d.setComposition(composition);
+                        d.setRepeatCount(com.airbnb.lottie.LottieDrawable.INFINITE);
+                        nav.getMenu().findItem(id).setIcon(d);
+                        d.playAnimation();
+                    });
+        }
     }
 
     private void show(Fragment f) {

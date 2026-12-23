@@ -38,6 +38,10 @@ public abstract class Screen extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         api = Api.current();
+        if (requireActivity() instanceof MainActivity) {
+            View scroll = view.findViewById(R.id.scroll);
+            scroll.setPadding(0, 0, 0, Ui.dp(requireContext(), 100));
+        }
         reload();
     }
 
@@ -59,6 +63,7 @@ public abstract class Screen extends Fragment {
 
     /** Загрузка всего экрана: очищает и рисует заново или показывает ошибку. */
     protected void load(Callable<JSONObject> task, Consumer<JSONObject> render) {
+        if (content.getChildCount() == 0) Ui.header(content, "Загрузка…");
         call(task, (json, error) -> {
             content.removeAllViews();
             if (error != null) {
@@ -81,6 +86,19 @@ public abstract class Screen extends Fragment {
             Ui.snack(getView(), success);
             if (refresh) reload();
         });
+    }
+
+    /** Загружает выбранные на телефоне файлы в папку сервера. */
+    protected void upload(java.util.List<android.net.Uri> files, String directory) {
+        if (files == null || files.isEmpty()) return;
+        if (api == null) api = Api.current();
+        android.content.Context app = requireContext().getApplicationContext();
+        Api server = api;
+        Ui.snack(getView(), "Загрузка файлов: " + files.size() + "…");
+        act(() -> {
+            for (android.net.Uri f : files) com.superhub.manager.net.Upload.send(app, server, f, directory);
+            return null;
+        }, "Файлы загружены", true);
     }
 
     protected static JSONObject body(Object... pairs) {

@@ -27,6 +27,10 @@ public class ControlFragment extends Screen {
     private boolean loadingInfo;
     private long lastRest;
     private int ticks;
+    private com.airbnb.lottie.LottieAnimationView emoji;
+    private String emojiName = "";
+    private final com.google.android.material.button.MaterialButton[] power = new com.google.android.material.button.MaterialButton[4];
+    private long lockedUntil;
 
     @Override
     protected void reload() {
@@ -37,7 +41,18 @@ public class ControlFragment extends Screen {
         status = new StatusView(requireContext());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(requireContext(), 200), Ui.dp(requireContext(), 200));
         lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        hero.addView(status, lp);
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(requireContext());
+        stage.addView(status, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        emoji = null;
+        emojiName = "";
+        if (Anim2.on()) {
+            status.hideIcon = true;
+            emoji = new com.airbnb.lottie.LottieAnimationView(requireContext());
+            android.widget.FrameLayout.LayoutParams center = new android.widget.FrameLayout.LayoutParams(
+                    Ui.dp(requireContext(), 100), Ui.dp(requireContext(), 100), android.view.Gravity.CENTER);
+            stage.addView(emoji, center);
+        }
+        hero.addView(stage, lp);
         statusText = Ui.text(hero, "Загрузка…", 24);
         statusText.setGravity(android.view.Gravity.CENTER);
         detail = Ui.text(hero, "", 14);
@@ -98,12 +113,29 @@ public class ControlFragment extends Screen {
         return row;
     }
 
+    private void emoji(String name) {
+        if (emoji == null || name.equals(emojiName)) return;
+        emojiName = name;
+        Anim2.play(emoji, name);
+    }
+
+    /** Доступны только те действия, которые имеют смысл в текущем состоянии. */
+    private void enable(String state) {
+        if (android.os.SystemClock.uptimeMillis() < lockedUntil) return;
+        boolean offline = state.equals("offline"), running = state.equals("running"), stopping = state.equals("stopping");
+        boolean[] on = {offline, running, running || state.equals("starting"), !offline || stopping};
+        for (int i = 0; i < power.length; i++) {
+            power[i].setEnabled(on[i] && !suspended);
+            power[i].setAlpha(on[i] && !suspended ? 1f : 0.45f);
+        }
+    }
+
     private void power(LinearLayout row, String label, String signal, int icon, boolean confirm) {
         MaterialButton b = Ui.button(row, label, x -> {
             Runnable send = () -> {
                 // защита от повторных нажатий
-                x.setEnabled(false);
-                x.postDelayed(() -> x.setEnabled(true), 2000);
+                lockedUntil = android.os.SystemClock.uptimeMillis() + 2500;
+                for (com.google.android.material.button.MaterialButton other : power) other.setEnabled(false);
                 act(() -> api.post("/power", body("signal", signal)), "Сигнал " + label + " отправлен", false);
             };
             if (confirm) Ui.confirm(requireContext(), signal.equals("kill") ? SceneView.Scene.KILL
@@ -112,6 +144,7 @@ public class ControlFragment extends Screen {
             else send.run();
         });
         b.setIconResource(icon);
+        power[signal.equals("start") ? 0 : signal.equals("restart") ? 1 : signal.equals("stop") ? 2 : 3] = b;
         b.setCornerRadius(Ui.dp(requireContext(), 24));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(requireContext(), 72), 1f);
         lp.setMargins(Ui.dp(requireContext(), 4), Ui.dp(requireContext(), 4), Ui.dp(requireContext(), 4), 0);
@@ -164,6 +197,7 @@ public class ControlFragment extends Screen {
     private void showError(Exception e) {
         status.setState(Ui.isAccess(e) ? StatusView.DENIED : StatusView.NO_LINK);
         statusText.setText(Ui.isAccess(e) ? "Нет доступа" : "Нет связи");
+        emoji(Ui.isAccess(e) ? "lock" : "plug");
         if (error.getVisibility() != View.VISIBLE) {
             error.setVisibility(View.VISIBLE);
             Anim.shake(status);
@@ -177,10 +211,15 @@ public class ControlFragment extends Screen {
                 : state.equals("stopping") ? StatusView.STOPPING : StatusView.OFFLINE);
         statusText.setText(state.equals("running") ? "Online" : state.equals("starting") ? "Запуск…"
                 : state.equals("stopping") ? "Остановка…" : "Offline");
+        emoji(state.equals("running") ? "check" : state.equals("starting") ? "rocket"
+                : state.equals("stopping") ? "hourglass" : "sleep");
+        enable(state);
         if (!state.equals(lastState)) Anim.pop(statusText);
         lastState = state;
         long up = uptime / 1000;
-        detail.setText(suspended ? "Сервер заблокирован хостингом" : up > 0
+        detail.setText(suspended ? "Сервер заблокирован хостингом"
+                : state.equals("starting") ? "Сервер запускается, подождите"
+                : state.equals("stopping") ? "Сервер выключается" : up > 0
                 ? String.format(Locale.US, "Аптайм %d ч %02d мин %02d с", up / 3600, up / 60 % 60, up % 60)
                 : "Сервер остановлен");
 

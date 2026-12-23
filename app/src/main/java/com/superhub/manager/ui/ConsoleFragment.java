@@ -70,15 +70,26 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
         return v;
     }
 
+    /** Отступ под плавающее меню. */
+    void space(boolean keyboard) {
+        View v = getView();
+        if (v == null) return;
+        int side = Ui.dp(requireContext(), 12);
+        v.setPadding(side, side, side, keyboard ? side : Ui.dp(requireContext(), 98));
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        space(((MainActivity) requireActivity()).keyboardOpen());
         session = ((MainActivity) requireActivity()).console();
         log.setText("");
+        android.text.SpannableStringBuilder all = new android.text.SpannableStringBuilder();
         for (String line : session.lines()) {
-            log.append(line + "\n");
-            Suggest.track(players, line);
+            all.append(Ansi.format(line)).append("\n");
+            Suggest.track(players, Ansi.plain(line));
         }
+        log.setText(all, TextView.BufferType.EDITABLE);
         suggest(command.getText().toString());
         session.setListener(this);
         bottom();
@@ -93,10 +104,15 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
     @Override
     public void onLine(String line) {
         boolean atBottom = log.getHeight() - scroll.getScrollY() - scroll.getHeight() < 200;
-        log.append(line + "\n");
-        Suggest.track(players, line);
+        int start = log.length();
+        log.append(Ansi.format(line));
+        log.append("\n");
+        fade(start, log.length());
+        Suggest.track(players, Ansi.plain(line));
         // не даём тексту расти бесконечно
-        if (log.length() > 80_000) log.setText(log.getText().subSequence(log.length() - 60_000, log.length()));
+        if (log.length() > 80_000) {
+            log.setText(log.getText().subSequence(log.length() - 60_000, log.length()), TextView.BufferType.EDITABLE);
+        }
         if (atBottom) bottom();
     }
 
@@ -123,6 +139,28 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
         }
     }
 
+    private long faded;
+
+    private void fade(int start, int end) {
+        long now = android.os.SystemClock.uptimeMillis();
+        // при потоке сообщений анимируем не чаще, чем раз в 80 мс
+        if (!Anim.on() || now - faded < 80 || !(log.getText() instanceof android.text.Spannable)) return;
+        faded = now;
+        android.text.Spannable text = (android.text.Spannable) log.getText();
+        FadeSpan span = new FadeSpan();
+        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(350);
+        a.addUpdateListener(x -> {
+            int at = text.getSpanStart(span);
+            if (at < 0) return;
+            span.alpha = (float) x.getAnimatedValue();
+            if (span.alpha >= 1f) text.removeSpan(span);
+            else text.setSpan(span, at, text.getSpanEnd(span), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        });
+        a.start();
+    }
+
     private void bottom() {
         scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     }
@@ -138,7 +176,10 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
         Api api = Api.current();
         Api.run(() -> api.post("/command", new JSONObject().put("command", cmd)), (r, e) -> {
             if (getView() == null) return;
-            if (e == null) command.setText("");
+            if (e == null) {
+                command.setText("");
+                session.echo(cmd);
+            }
             else {
                 Anim.shake(command);
                 Ui.error(getActivity(), getView(), e);
@@ -154,13 +195,13 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
             for (String s : lines) {
                 int tab = s.indexOf('\t');
                 b.append(f.format(new Date(Long.parseLong(s.substring(0, tab))))).append("  ")
-                        .append(s.substring(tab + 1)).append('\n');
+                        .append(Ansi.plain(s.substring(tab + 1))).append('\n');
             }
             return b.toString();
         }, (text, e) -> {
             if (getView() == null) return;
             if (text == null || text.isEmpty()) {
-                Ui.snack(getView(), "Сохранённых записей за 72 часа нет");
+                Ui.snack(getView(), "Сохранённых записей за выбранный срок нет");
                 return;
             }
             LinearLayout box = Ui.box(requireContext());
@@ -168,7 +209,7 @@ public class ConsoleFragment extends Fragment implements ConsoleSession.Listener
             t.setTextIsSelectable(true);
             ScrollView s = new ScrollView(requireContext());
             s.addView(box);
-            new MaterialAlertDialogBuilder(requireContext()).setTitle("Журнал за 72 часа").setView(s)
+            new MaterialAlertDialogBuilder(requireContext()).setTitle("Сохранённый журнал").setView(s)
                     .setPositiveButton("Закрыть", null)
                     .setNeutralButton("Копировать", (d, w) -> Ui.copy(getView(), text)).show();
             s.post(() -> s.fullScroll(View.FOCUS_DOWN));

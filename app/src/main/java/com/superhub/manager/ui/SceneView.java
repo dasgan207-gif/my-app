@@ -37,40 +37,9 @@ final class SceneView extends View {
         c.scale(k, k);
         switch (scene) {
             case TRASH: trash(c, t); break;
-            case STOP:
-                server(c, 70, 35, t);
-                cursor(c, lerp(175, 112, ease(t * 2)), lerp(125, 68, ease(t * 2)), t > 0.5f && t < 0.62f);
-                break;
-            case RESTART:
-                server(c, 70, 35, (t * 2) % 1);
-                stroke(main, 6);
-                c.save();
-                c.rotate(time * 140 % 360, 100, 65);
-                for (int i = 0; i < 2; i++) {
-                    c.drawArc(45, 10, 155, 120, i * 180 + 20, 120, false, p);
-                    double a = Math.toRadians(i * 180 + 140);
-                    fill(main);
-                    c.drawCircle(100 + 55 * (float) Math.cos(a), 65 + 55 * (float) Math.sin(a), 7, p);
-                    stroke(main, 6);
-                }
-                c.restore();
-                break;
-            case KILL: {
-                float hit = t > 0.4f && t < 0.7f ? (float) Math.sin(t * 90) * 4 : 0;
-                server(c, 70 + hit, 55, t < 0.4f ? 0 : 1);
-                float y = lerp(-70, 5, ease(t * 2.5f));
-                path.rewind();
-                path.moveTo(108, y);
-                path.lineTo(86, y + 34);
-                path.lineTo(100, y + 34);
-                path.lineTo(90, y + 62);
-                path.lineTo(120, y + 24);
-                path.lineTo(104, y + 24);
-                path.close();
-                fill(0xFFE53935);
-                c.drawPath(path, p);
-                break;
-            }
+            case STOP: stop(c, t); break;
+            case RESTART: restart(c, time); break;
+            case KILL: kill(c, t); break;
             case RESTORE:
                 fill(soft);
                 c.drawCircle(100, 65, 52, p);
@@ -122,6 +91,82 @@ final class SceneView extends View {
                 break;
         }
         if (animate && isShown()) postInvalidateOnAnimation();
+    }
+
+    /** Кольцо питания плавно гаснет, в центре вырастает квадрат «стоп». */
+    private void stop(Canvas c, float t) {
+        float off = ease(t * 1.8f);
+        fill(soft);
+        c.drawCircle(100, 65, 56, p);
+        stroke(main, 9);
+        c.drawArc(52, 17, 148, 113, -90, 360 * (1 - off), false, p);
+        fill(main);
+        float s = 6 + 18 * ease((t - 0.35f) * 3);
+        c.drawRoundRect(100 - s, 65 - s, 100 + s, 65 + s, 7, 7, p);
+        float wave = ease((t - 0.62f) * 3);
+        if (wave > 0 && wave < 1) {
+            stroke(main, 4 * (1 - wave));
+            c.drawCircle(100, 65, 56 + 14 * wave, p);
+        }
+    }
+
+    /** Две дуги со стрелками догоняют друг друга вокруг сервера. */
+    private void restart(Canvas c, float time) {
+        float beat = 1 + 0.06f * (float) Math.sin(time * 6);
+        fill(soft);
+        c.drawCircle(100, 65, 30 * beat, p);
+        for (int i = 0; i < 3; i++) {
+            fill(main);
+            c.drawRoundRect(86, 52 + i * 10, 114, 58 + i * 10, 3, 3, p);
+        }
+        c.save();
+        c.rotate(time * 170 % 360, 100, 65);
+        for (int i = 0; i < 2; i++) {
+            stroke(main, 8);
+            c.drawArc(48, 13, 152, 117, i * 180 + 10, 130, false, p);
+            double a = Math.toRadians(i * 180 + 140);
+            float x = 100 + 52 * (float) Math.cos(a), y = 65 + 52 * (float) Math.sin(a);
+            float tx = -(float) Math.sin(a), ty = (float) Math.cos(a);
+            float rx = (float) Math.cos(a), ry = (float) Math.sin(a);
+            path.rewind();
+            path.moveTo(x + tx * 15, y + ty * 15);
+            path.lineTo(x + rx * 11, y + ry * 11);
+            path.lineTo(x - rx * 11, y - ry * 11);
+            path.close();
+            fill(main);
+            c.drawPath(path, p);
+        }
+        c.restore();
+    }
+
+    /** Молния бьёт в сервер, и он рассыпается на кусочки. */
+    private void kill(Canvas c, float t) {
+        float burst = ease((t - 0.45f) * 2.2f);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 4; col++) {
+                float x = 68 + col * 16 + (col - 1.5f) * 45 * burst;
+                float y = 58 + row * 18 + (row - 0.6f) * 22 * burst + 40 * burst * burst;
+                c.save();
+                c.rotate((col - row) * 60 * burst, x + 7, y + 7);
+                fill((col + row) % 2 == 0 ? main : soft);
+                p.setAlpha((int) (255 * (1 - burst * 0.9f)));
+                c.drawRoundRect(x, y, x + 15, y + 15, 4, 4, p);
+                c.restore();
+            }
+        }
+        if (t < 0.58f) {
+            float y = lerp(-75, -2, ease(t * 2.4f));
+            path.rewind();
+            path.moveTo(108, y);
+            path.lineTo(84, y + 36);
+            path.lineTo(99, y + 36);
+            path.lineTo(90, y + 64);
+            path.lineTo(122, y + 25);
+            path.lineTo(105, y + 25);
+            path.close();
+            fill(0xFFFFA000);
+            c.drawPath(path, p);
+        }
     }
 
     /** Файлы летят в корзину, курсор кликает по ней, и они исчезают. */
