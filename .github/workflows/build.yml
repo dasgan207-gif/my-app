@@ -1,22 +1,38 @@
-name: APK
+name: Build Superhub
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: SuperhubManager
+            task: assembleDebug
+            name: SuperhubManager-apk
+            output: app/build/outputs/apk/debug/*.apk
+          - dir: superhub-plugin
+            task: build
+            name: superhub-plugin-jar
+            output: build/libs/*.jar
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
-      - name: Build from ZIP
+          java-version: '25'
+      - name: Unpack newest ZIP
         run: |
-          zip=$(ls SuperhubManager*.zip | sort -V | tail -n 1)
-          echo "Building $zip"
-          unzip -q "$zip" -d "$RUNNER_TEMP/src"
-          cd "$RUNNER_TEMP/src/SuperhubManager"
-          bash gradlew assembleDebug
-      - uses: actions/upload-artifact@v7
+          zip=$(find . -iname '*superhub*.zip' | sort -V | tail -n 1)
+          test -n "$zip" || { echo "ZIP не найден"; exit 1; }
+          echo "Берём $zip"
+          unzip -q -o "$zip" -d work
+      - name: Build
+        run: |
+          cd "work/${{ matrix.dir }}"
+          bash gradlew ${{ matrix.task }} --stacktrace
+      - uses: actions/upload-artifact@v4
         with:
-          name: SuperhubManager-apk
-          path: ${{ runner.temp }}/src/SuperhubManager/app/build/outputs/apk/debug/*.apk
+          name: ${{ matrix.name }}
+          path: work/${{ matrix.dir }}/${{ matrix.output }}
